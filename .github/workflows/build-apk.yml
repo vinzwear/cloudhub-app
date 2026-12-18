@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Unpack project bundle
-        run: unzip -o cloudhub-bundle.zip
+        run: python3 -m zipfile -e cloudhub-bundle.zip .
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
