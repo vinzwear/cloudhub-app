@@ -24,6 +24,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp -r index.html styles.css manifest.json sw.js js android/app/src/main/assets/www/
+          printf "android.useAndroidX=true\nandroid.enableJetifier=true\n" > android/gradle.properties
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
