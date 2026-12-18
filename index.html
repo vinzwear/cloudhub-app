@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>CloudHub — Tous vos clouds réunis</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">☁️</div>
+        <div>
+          <h1 id="brand-title">CloudHub</h1>
+          <p id="brand-subtitle">Tous vos clouds réunis</p>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-open-connect" class="btn btn-primary btn-full">
+          <span>＋</span> <span data-i18n="addCloud">Connecter un cloud</span>
+        </button>
+        <button id="btn-open-discover" class="btn btn-secondary btn-full">
+          <span>🔎</span> <span data-i18n="discoverCloudsBtn">Trouver mes clouds par e-mail</span>
+        </button>
+        <button id="btn-load-demo" class="btn btn-ghost btn-full">
+          <span>✨</span> <span data-i18n="loadDemo">Charger la démo</span>
+        </button>
+      </div>
+
+      <nav class="nav-section">
+        <div class="nav-heading" data-i18n="allFiles">Fichiers</div>
+        <ul id="category-filters" class="filter-list">
+          <li><button class="filter-btn active" data-category="all"><span>🗂️</span> <span data-i18n="allFiles">Tous les fichiers</span> <span class="count" id="count-all">0</span></button></li>
+          <li><button class="filter-btn" data-category="photo"><span>🖼️</span> <span data-i18n="photos">Photos</span> <span class="count" id="count-photo">0</span></button></li>
+          <li><button class="filter-btn" data-category="video"><span>🎬</span> <span data-i18n="videos">Vidéos</span> <span class="count" id="count-video">0</span></button></li>
+          <li><button class="filter-btn" data-category="document"><span>📄</span> <span data-i18n="documents">Documents</span> <span class="count" id="count-document">0</span></button></li>
+          <li><button class="filter-btn" data-category="audio"><span>🎵</span> <span data-i18n="audio">Audio</span> <span class="count" id="count-audio">0</span></button></li>
+          <li><button class="filter-btn" data-category="archive"><span>🗜️</span> <span data-i18n="archives">Archives</span> <span class="count" id="count-archive">0</span></button></li>
+        </ul>
+      </nav>
+
+      <div class="nav-section clouds-section">
+        <div class="nav-heading" data-i18n="connectedClouds">Clouds connectés</div>
+        <div id="connected-clouds-list" class="clouds-list"></div>
+      </div>
+
+      <div class="storage-card">
+        <div class="storage-header">
+          <span data-i18n="storageTotal">Stockage total utilisé</span>
+          <strong id="storage-summary-text">0 B</strong>
+        </div>
+        <div class="progress-track">
+          <div id="storage-progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Rechercher dans tous vos clouds (nom, dossier, tag)..."
+          />
+        </div>
+
+        <div class="topbar-controls">
+          <select id="sort-select" class="select-input" aria-label="Sort">
+            <option value="date-desc" data-i18n="sortDateDesc">Plus récents</option>
+            <option value="date-asc" data-i18n="sortDateAsc">Plus anciens</option>
+            <option value="name-asc" data-i18n="sortNameAsc">Nom (A-Z)</option>
+            <option value="size-desc" data-i18n="sortSizeDesc">Taille (décroissante)</option>
+          </select>
+
+          <div class="view-toggle">
+            <button id="btn-view-grid" class="icon-btn active" title="Grille">▦</button>
+            <button id="btn-view-list" class="icon-btn" title="Liste">☰</button>
+          </div>
+
+          <button id="btn-sync-all" class="btn btn-ghost" title="Actualiser">🔄</button>
+          <button id="btn-lang-toggle" class="btn btn-ghost">EN</button>
+
+          <button id="btn-download-all" class="btn btn-accent">
+            <span>⬇️</span>
+            <span id="download-all-label" data-i18n="downloadAll">Tout télécharger (.zip)</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo / Status Banner -->
+      <div id="status-banner" class="status-banner hidden">
+        <span id="status-banner-text"></span>
+      </div>
+
+      <!-- Selection Bar -->
+      <div id="selection-bar" class="selection-bar">
+        <div class="selection-left">
+          <span id="files-status-summary" class="muted">0 fichiers</span>
+        </div>
+        <div class="selection-right">
+          <button id="btn-select-all" class="btn btn-sm btn-ghost" data-i18n="selectAll">Tout sélectionner</button>
+          <button id="btn-clear-selection" class="btn btn-sm btn-ghost hidden" data-i18n="clearSelection">Désélectionner</button>
+          <button id="btn-download-selected" class="btn btn-sm btn-primary hidden">
+            <span>⬇️</span> <span id="selected-download-label">Télécharger (0)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Files Container -->
+      <section id="files-container" class="files-grid"></section>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">☁️</div>
+        <h2 data-i18n="emptyTitle">Aucun fichier affiché</h2>
+        <p data-i18n="emptyDesc">
+          Connectez un compte cloud (Google Photos, MEGA, Google Drive, Dropbox, OneDrive, dossier local) ou chargez les clouds de démonstration.
+        </p>
+        <div class="empty-actions">
+          <button id="empty-btn-demo" class="btn btn-primary" data-i18n="loadDemo">Charger la démo</button>
+          <button id="empty-btn-connect" class="btn btn-secondary" data-i18n="addCloud">Connecter un cloud</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Connect Cloud Modal -->
+  <div id="connect-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="connectModalTitle">Connecter un service cloud</h2>
+          <p class="muted" data-i18n="connectModalDesc">Ajoutez un compte réel ou testez immédiatement avec un espace de démonstration.</p>
+        </div>
+        <button id="btn-close-connect" class="icon-btn">✕</button>
+      </div>
+
+      <div class="provider-grid" id="provider-tabs">
+        <button class="provider-tile active" data-provider="google-photos"><span>📸</span> Google Photos</button>
+        <button class="provider-tile" data-provider="google-drive"><span>📁</span> Google Drive</button>
+        <button class="provider-tile" data-provider="mega"><span>🛡️</span> MEGA</button>
+        <button class="provider-tile" data-provider="dropbox"><span>📦</span> Dropbox</button>
+        <button class="provider-tile" data-provider="onedrive"><span>☁️</span> OneDrive</button>
+        <button class="provider-tile" data-provider="local"><span>💾</span> Local / NAS</button>
+      </div>
+
+      <form id="connect-form" class="connect-form">
+        <div id="connect-fields"></div>
+        <div id="connect-error" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-connect" class="btn btn-ghost" data-i18n="cancel">Annuler</button>
+          <button type="submit" id="btn-submit-connect" class="btn btn-primary" data-i18n="connectNow">Connecter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Email Cloud Discovery Modal -->
+  <div id="discover-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="discoverModalTitle">Retrouver vos clouds par adresse e-mail</h2>
+          <p class="muted" data-i18n="discoverModalDesc">
+            Entrez une ou plusieurs adresses e-mail. CloudHub analyse le domaine et peut scanner votre boîte de réception (Gmail / Outlook en lecture seule) pour détecter vos abonnements cloud.
+          </p>
+        </div>
+        <button id="btn-close-discover" class="icon-btn">✕</button>
+      </div>
+
+      <div class="form-hint" data-i18n="discoverPrivacyNote">
+        Note sécurité : aucun service cloud ne permet de lister publiquement les comptes d’un e-mail sans autorisation. L’analyse utilise le domaine de l’e-mail et, si vous l’autorisez, un scan local en lecture seule de vos reçus Gmail/Outlook.
+      </div>
+
+      <div class="field-group">
+        <label data-i18n="discoverEmailsLabel">Vos adresses e-mail (séparées par virgule ou retour à la ligne)</label>
+        <textarea
+          id="discover-emails-input"
+          class="text-input"
+          rows="3"
+          placeholder="perso@gmail.com, pro@outlook.com, vault@proton.me"
+        ></textarea>
+      </div>
+
+      <div class="field-group">
+        <label data-i18n="discoverInboxTokenLabel">Optionnel : Jeton OAuth Gmail/Outlook (pour scanner vos factures/reçus)</label>
+        <input id="discover-token-input" class="text-input" placeholder="ya29.a0... (Gmail) ou EwAoA... (Outlook)" />
+      </div>
+
+      <div id="discover-error" class="form-error hidden"></div>
+
+      <div class="modal-footer" style="justify-content: flex-start;">
+        <button id="btn-discover-scan" class="btn btn-primary" data-i18n="discoverScanBtn">Analyser mes e-mails</button>
+        <button id="btn-discover-demo" class="btn btn-secondary" data-i18n="discoverDemoBtn">Simuler avec mes e-mails</button>
+      </div>
+
+      <div id="discover-results" class="discover-results"></div>
+    </div>
+  </div>
+
+  <!-- File Preview Modal -->
+  <div id="preview-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div class="preview-title-wrap">
+          <h2 id="preview-filename">filename</h2>
+          <span id="preview-badge" class="provider-badge">Cloud</span>
+        </div>
+        <button id="btn-close-preview" class="icon-btn">✕</button>
+      </div>
+      <div class="preview-body">
+        <div id="preview-media" class="preview-media"></div>
+        <div class="preview-meta">
+          <h3 data-i18n="fileDetails">Détails du fichier</h3>
+          <dl id="preview-details-list" class="details-list"></dl>
+          <button id="btn-preview-download" class="btn btn-accent btn-full">
+            <span>⬇️</span> <span data-i18n="downloadSingle">Télécharger ce fichier</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Download Manager Toast -->
+  <div id="download-toast" class="download-toast hidden">
+    <div class="toast-header">
+      <strong id="toast-title">Téléchargement en cours...</strong>
+      <button id="btn-cancel-download" class="btn btn-sm btn-ghost" data-i18n="cancel">Annuler</button>
+    </div>
+    <div class="progress-track">
+      <div id="toast-progress-fill" class="progress-fill accent" style="width: 0%"></div>
+    </div>
+    <div id="toast-subtitle" class="muted small">0 / 0</div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
